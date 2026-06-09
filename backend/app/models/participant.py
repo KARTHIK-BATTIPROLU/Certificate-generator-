@@ -35,9 +35,9 @@ class ParticipantInDB(ParticipantBase):
 class ParticipantResponse(ParticipantBase):
     id: str
     event_id: str
-    display_name: Optional[str]
+    display_name: Optional[str] = None
     status: ParticipantStatus
-    claimed_at: Optional[datetime]
+    claimed_at: Optional[datetime] = None
     created_at: datetime
 
 class ClaimRequest(BaseModel):

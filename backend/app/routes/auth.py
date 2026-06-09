@@ -67,9 +67,17 @@ async def register_admin(
         }
         
         result = await db.admins.insert_one(admin_doc)
-        admin_doc["_id"] = str(result.inserted_id)
+        admin_doc["id"] = str(result.inserted_id)
         
-        return AdminResponse(**admin_doc)
+        # Return response with proper field mapping
+        return AdminResponse(
+            id=admin_doc["id"],
+            email=admin_doc["email"],
+            full_name=admin_doc["full_name"],
+            organization=admin_doc.get("organization"),
+            created_at=admin_doc["created_at"],
+            is_active=admin_doc["is_active"]
+        )
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,

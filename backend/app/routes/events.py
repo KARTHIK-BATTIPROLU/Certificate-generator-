@@ -35,9 +35,21 @@ async def create_event(
     }
     
     result = await db.events.insert_one(event_doc)
-    event_doc["_id"] = str(result.inserted_id)
+    event_doc["id"] = str(result.inserted_id)
     
-    return EventResponse(**event_doc)
+    return EventResponse(
+        id=event_doc["id"],
+        name=event.name,
+        description=event.description,
+        event_date=event.event_date,
+        admin_id=current_admin.id,
+        template_url=None,
+        certificate_config=event_doc["certificate_config"],
+        total_participants=0,
+        claimed_count=0,
+        created_at=event_doc["created_at"],
+        updated_at=event_doc["updated_at"]
+    )
 
 @router.get("/", response_model=List[EventResponse])
 async def list_events(
@@ -48,7 +60,7 @@ async def list_events(
     cursor = db.events.find({"admin_id": current_admin.id})
     events = await cursor.to_list(length=100)
     
-    return [EventResponse(**{**e, "_id": str(e["_id"])}) for e in events]
+    return [EventResponse(**{**e, "id": str(e.get("_id", e.get("id")))}) for e in events]
 
 @router.get("/{event_id}", response_model=EventResponse)
 async def get_event(
@@ -65,7 +77,7 @@ async def get_event(
     if not event:
         raise HTTPException(status_code=404, detail="Event not found")
     
-    return EventResponse(**{**event, "_id": str(event["_id"])})
+    return EventResponse(**{**event, "id": str(event["_id"])})
 
 @router.patch("/{event_id}", response_model=EventResponse)
 async def update_event(

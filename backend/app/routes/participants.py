@@ -56,7 +56,7 @@ async def add_participant(
     }
     
     result = await db.participants.insert_one(participant_doc)
-    participant_doc["_id"] = str(result.inserted_id)
+    participant_doc["id"] = str(result.inserted_id)
     
     # Update event count
     await db.events.update_one(
@@ -287,7 +287,7 @@ async def list_participants(
     cursor = db.participants.find({"event_id": event_id})
     participants = await cursor.to_list(length=1000)
     
-    return [ParticipantResponse(**{**p, "_id": str(p["_id"])}) for p in participants]
+    return [ParticipantResponse(**{**p, "id": str(p["_id"])}) for p in participants]
 
 @router.post("/resend-email/{participant_id}")
 async def resend_verification(

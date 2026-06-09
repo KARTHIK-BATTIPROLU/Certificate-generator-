@@ -35,11 +35,11 @@ api.interceptors.response.use(
 export const authAPI = {
   register: (data) => api.post('/auth/register', data),
   login: (email, password) => {
-    const formData = new FormData()
-    formData.append('username', email)
-    formData.append('password', password)
-    return api.post('/auth/login', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' }
+    const params = new URLSearchParams()
+    params.append('username', email)
+    params.append('password', password)
+    return api.post('/auth/login', params, {
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
     })
   },
   getMe: () => api.get('/auth/me')
